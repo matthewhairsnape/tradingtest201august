@@ -1,0 +1,273 @@
+RAW SIGNAL v2 — FULL TECHNICAL BREAKDOWN + BUILD CHECKLIST
+
+Purpose: Automatically identify and execute high-conviction trades across defense, cybersecurity, lithium, and rare earth sectors using public real-world signals.
+I’m building RAW SIGNAL V2 — an autonomous, AI-powered trading system designed to identify and execute high-conviction investment opportunities across defense, cybersecurity, rare earths, and critical infrastructure sectors.
+Unlike typical signal services or crypto-focused bots, RAW SIGNAL V2 ingests real-world data — from government filings, global contracts, mining permits, and geopolitical news — and uses a custom multi-agent pipeline (powered by Claude, LangGraph, and Supabase) to:
+Detect emerging investment signals
+
+
+Score them using historical patterns, risk profiles, and sector exposure
+
+
+Execute trades autonomously via IBKR under strict logic rules
+
+
+Learn continuously from performance outcomes via Claude's memory + reward system
+
+
+The system is designed to scale from personal portfolio growth to institutional-grade decision support. It runs on an AI-native backend, real-time scrapers, and a modular signal-to-trade engine, with dashboards built in Cursor/Replit or Lovable.
+This isn’t about beating the market with noise — it’s about compounding insight, automation, and alpha where most aren’t looking.
+
+
+
+
+
+CORE SYSTEM ARCHITECTURE OVERVIEW
+
+1. Event Scraper Layer         → MOD, SEC, Mining Permits, Careers, ETFs
+2. Signal Evaluation Layer     → Claude + LangGraph (event + memory match)
+3. Portfolio & Risk Logic      → Sector exposure, confidence, factor models
+4. Trade Execution Engine      → IBKR (UK) with auto/manual switch
+5. Backtesting & Feedback Loop → Evaluates past signal performance + learning
+6. Dashboard & Telemetry       → Live trades, ROI, signal latency, sector heat
+
+
+TECH STACK
+
+Component
+Tool
+Agent Logic
+LangGraph + Claude
+Trade Execution
+IBKR + ib_insync
+Scraping
+Playwright (Node), Requests + BS4 (Python)
+Parsing / Enrichment
+Claude + Gemini for multilingual and abstract extraction
+Data Layer
+Supabase (Postgres + pgvector)
+Memory Search
+pgvector embedding retrieval
+UI
+Replit (or optional: Next.js + Vercel)
+Hosting / Cron Jobs
+Railway or Cloudflare Workers
+Backtesting Engine
+Python (Pandas + Alpaca for replay, or CSV)
+Legal Safeguards
+Logging layer, decision override, audit trail
+
+
+ BUILD CHECKLIST (ORDERED STEP-BY-STEP)
+ 1. DATA LAYER SETUP (SUPABASE)
+companies table: ticker, sector, rsi, avg_signal_roi
+
+
+event_queue: holds raw scraped events
+
+
+signals: evaluated trade-worthy signals
+
+
+trades: logs live/past trades
+
+
+portfolio_state: snapshots of balance + exposure
+
+
+event_memory_vector: embedded vector memory of past events
+
+
+signal_logs: feedback tagging, ROI impact, learning outcomes
+
+
+
+ 2. SCRAPER & INGESTION SYSTEM
+scrapeMODContracts() – UK MOD contract data
+
+
+scrapeDOD() – U.S. Department of Defense wins
+
+
+scrapePermitsChile() – Latin America mining + exports
+
+
+scrapeSEC8Ks() – SEC EDGAR + fallback scraper
+
+
+scrapeETFComponents() – ETFdb/Yahoo Finance constituents
+
+
+scrapeHiringPages() – Cyber/defense companies' job boards
+
+
+Add fallback/caching logic per scraper with proxy rotation
+
+
+All scraped events → event_queue and embedded into event_memory_vector
+
+
+
+ 3. SIGNAL GENERATION PIPELINE
+LangGraph node: EvaluateEventSignal()
+
+
+Claude checks similarity to high-ROI memory
+
+
+Tags with confidence, sector, reason
+
+
+PortfolioFitCheck() node
+
+
+Confirms sector isn't oversaturated
+
+
+Risk-adjusted sizing logic
+
+
+TradeApprovalNode()
+
+
+Add override layer (manual toggle in dashboard)
+
+
+Audit log entry
+
+
+
+ 4. TRADE EXECUTION ENGINE (IBKR)
+Set up IBKR paper trading account (UK)
+
+
+Build placeOrder(ticker, size, limit_price) function with retry logic
+
+
+Add TradeWatcher() to monitor open positions
+
+
+Add SellEvaluator() Claude node:
+
+
+Profit/loss threshold
+
+
+News/event reversal
+
+
+Expired thesis
+
+
+
+ 5. BACKTESTING + LEARNING ENGINE
+Create backtestDatasetBuilder() using archived SEC, MOD, ETF data
+
+
+Feed events through Claude in batch mode
+
+
+Match hypothetical trades against price history
+
+
+Score signal → outcome correlation
+
+
+Log into signal_logs: accuracy, tagging success, missed opportunities
+
+
+
+ 6. MEMORY / LEARNING LAYER
+Claude prompt includes:
+
+
+Event metadata
+
+
+Closest matches from event_memory_vector
+
+
+Feedback from signal_logs (“this type of event led to -12% in past”)
+
+
+Claude tags:
+
+
+Reward or penalty (RAG-like adjustment)
+
+
+Feature attribution (e.g. “high gov value = signal”)
+
+
+
+ 7. DASHBOARD UI (REPLIT OR NEXT.JS)
+Screen
+Features
+Portfolio
+Live balance, sector exposure pie, open trades
+Signal Feed
+Event → signal → trade flow + Claude’s reasoning
+Attribution
+ROI by signal type, latency, Claude decision quality
+Risk Monitor
+Sector overweights, loss triggers, cash buffer
+Overrides
+Manual signal control toggle, audit logs, prompt viewer
+
+
+ 8. GLOBAL & MULTILINGUAL EXPANSION (ADVANCED)
+Claude/Gemini used to translate scraped contracts (Chile, France, Germany, Asia)
+
+
+Vector embeddings support multilingual search
+
+
+Feed local permits or hiring notices into global sector detection model
+
+
+
+ 9. LEGAL SAFEGUARDS
+Logs every Claude → Trade execution call
+
+
+Stores rationale + risk exposure at time of trade
+
+
+Add kill switch for auto-trade (must toggle live trading on/off manually)
+
+
+Include human review layer for high-risk sectors (e.g. Russia/China flags)
+
+
+
+ SUCCESS METRICS (DAILY + WEEKLY)
+Metric
+Target
+Signal-to-trade latency
+< 5 minutes
+Weekly ROI
+1–2% baseline (targeting 5–10% monthly)
+New tickers discovered
+5–15 per week
+Memory match accuracy
+≥75% similarity to winning trades
+Portfolio sector skew
+< 30% in any single sector
+Trade auditability
+100% Claude rationale and source traceable
+
+
+ EXPORT / MONETIZATION PATHWAYS (LATER)
+Path
+Description
+SaaS Signal API
+White-label API for hedge funds or traders
+Auto-trade Plugin
+Retail plugin for Trading212, Alpaca, or IBKR
+Closed Fund
+Personal capital compounding engine
+B2B Reports
+Weekly strategy + signal snapshots for sector VCs
+
+
+
